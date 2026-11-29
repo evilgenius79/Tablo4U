@@ -5,6 +5,18 @@ All notable changes to **Tablo4U** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- **OTA channels with 5.1 audio failed to play** in the browser with
+  `Playback error: MediaError (MediaMSEError)`, sometimes followed by a
+  `promise: The object is in an invalid state.` banner. Broadcast AC-3 5.1
+  decodes to the `5.1(side)` layout, which ffmpeg's AAC encoder can only signal
+  with `channel_config 0` + a PCE; mpegts.js builds the MSE AudioSpecificConfig
+  from the ADTS header alone, so the browser was given a 0-channel AAC config.
+  OTA (and HDHomeRun) audio is now downmixed to stereo (`-ac 2`), matching the
+  `OTT_TRANSCODE` path.
+
 ## [0.8.1] — 2026-07-15
 
 ### Changed

@@ -49,7 +49,10 @@ function otaArgs(url, out = 'pipe:1', durationSec) {
         '-i', url,
         '-c:v', 'libx264', '-preset', 'veryfast', '-tune', 'zerolatency',
         '-g', '30', '-keyint_min', '30', '-sc_threshold', '0',
-        '-c:a', 'aac', '-b:a', '160k',
+        // Stereo: broadcast AC-3 5.1 is "5.1(side)", which ffmpeg's AAC encoder
+        // writes as channel_config 0 + PCE; mpegts.js then hands MSE a 0-channel
+        // AudioSpecificConfig and playback dies with MediaMSEError.
+        '-c:a', 'aac', '-b:a', '160k', '-ac', '2',
         ...(durationSec ? ['-t', String(durationSec)] : []),
         '-f', 'mpegts', '-flush_packets', '1', out
     ];
